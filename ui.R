@@ -622,7 +622,7 @@ shared_tabs <- list(
   ),
   
   # ===========================================================
-  # TAB 7: PLAYER ANALYSIS  (Baseball Savant style)
+  # TAB 7: PLAYER ANALYSIS
   # ===========================================================
   nav_panel(
     title = tagList(icon("person"), " Players"),
@@ -662,28 +662,7 @@ shared_tabs <- list(
         
         br(),
         
-        uiOutput("player_percentile_section"),
-        
-        fluidRow(
-          column(6,
-                 card(
-                   card_header("Advanced Metrics"),
-                   card_body(uiOutput("advanced_metrics_dynamic"))
-                 )
-          ),
-          column(6,
-                 card(
-                   card_header("Game-by-Game Trend"),
-                   card_body(uiOutput("trend_dynamic"))
-                 )
-          )
-        ),
-        
-        br(),
-        
-        fluidRow(
-          column(12, uiOutput("player_linemates"))
-        ),
+        uiOutput("player_cards"),
         
         br(),
     )

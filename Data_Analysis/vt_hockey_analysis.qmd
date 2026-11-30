@@ -719,7 +719,7 @@ if (nrow(player_stats) == 0 || sum(player_stats$shots) == 0) {
 
 # Line Optimization
 
-Units are forward trios (3 forwards) and defense pairs (2 defensemen) that were on the ice together for 5-skater shots. Every shot attempt, for or against, is scored with the xG model, and rates are per 100 shot events because time on ice is not tracked. In each lineup the best-scoring unit takes the heaviest deployment slot (forwards 35/30/20/15%, defense 45/35/20%), and no player is used twice.
+Units are forward trios and defense pairs that were on the ice together. Every shot attempt, for or against, is scored with the xG model, and rates are per 100 shot events because time on ice is not tracked. In each lineup the best-scoring unit takes the heaviest deployment slot (forwards 35/30/20/15%, defense 45/35/20%).
 
 ```{r line-setup}
 #| echo: false

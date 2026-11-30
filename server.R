@@ -1722,53 +1722,47 @@ server <- function(input, output, session) {
     )
   })
 
-  # Hiding percentile bar stuff
-  output$player_percentile_section <- renderUI({
+  # ---- Players tab layout: two stacked columns, no gaps ----
+  # To move a card, move its name between the two column() calls below.
+  output$player_cards <- renderUI({
+    req(input$player_type)
+    is_goalie <- input$player_type == "Goalie"
     
-    if(input$player_type == "Goalie") {
-      
-      return(
-        fluidRow(
-          column(12,
-                 card(
-                   card_header("Personal Shot Map"),
-                   card_body(
-                     plotOutput("player_shot_map", height = "360px")
-                   )
-                 )
-          )
-        )
+    card_percentiles <- card(
+      class = "mb-3",
+      card_header(tagList(
+        "Percentile Rankings",
+        tags$small(class = "text-muted ms-2", "(vs VT teammates, season totals)")
+      )),
+      card_body(uiOutput("player_percentiles"))
+    )
+    card_shot_map <- card(
+      class = "mb-3",
+      card_header("Personal Shot Map"),
+      card_body(plotOutput("player_shot_map", height = "440px"))
+    )
+    card_trend <- card(
+      class = "mb-3",
+      card_header("Game-by-Game Trend"),
+      card_body(uiOutput("trend_dynamic"))
+    )
+    card_advanced <- card(
+      class = "mb-3",
+      card_header("Advanced Metrics"),
+      card_body(uiOutput("advanced_metrics_dynamic"))
+    )
+    
+    if (is_goalie) {
+      fluidRow(
+        column(5, card_advanced),
+        column(7, card_shot_map, card_trend)
       )
-      
     } else {
-      
-      return(
-        fluidRow(
-          column(5,
-                 card(
-                   card_header(
-                     tagList(
-                       "Percentile Rankings",
-                       tags$small(class = "text-muted ms-2",
-                                  "(vs VT teammates, season totals)")
-                     )
-                   ),
-                   card_body(uiOutput("player_percentiles"))
-                 )
-          ),
-          column(7,
-                 card(
-                   card_header("Personal Shot Map"),
-                   card_body(
-                     plotOutput("player_shot_map", height = "360px")
-                   )
-                 )
-          )
-        )
+      fluidRow(
+        column(5, card_percentiles, card_trend, uiOutput("player_linemates")),
+        column(7, card_shot_map, card_advanced)
       )
-      
     }
-    
   })
   
   # ---- Percentile bars ----
@@ -1828,15 +1822,16 @@ server <- function(input, output, session) {
     p <- selected_player_stats()
 
     metric_row <- function(label, value, note = NULL) {
-      div(class = "d-flex justify-content-between border-bottom py-2",
+      div(class = "d-flex justify-content-between align-items-center border-bottom py-1",
+          style = "break-inside: avoid;",
           div(tags$b(label),
               if (!is.null(note))
                 tags$small(class = "text-muted d-block", note)),
-          div(style = "font-size:1.1rem; font-weight:700;", value)
+          div(style = "font-size:1.05rem; font-weight:700;", value)
       )
     }
 
-    tagList(
+    div(style = "columns: 2 340px; column-gap: 2.5rem;",
       metric_row("Games Played", p$games_played),
       metric_row("xG Total", round(p$xg_total, 2)),
       metric_row("xG per Game", round(p$xg_total / p$games_played, 2)),
@@ -1860,8 +1855,6 @@ server <- function(input, output, session) {
       metric_row("Short Handed Points", p$sh_points, paste0(p$sh_goals, " goals")),
       metric_row("Takeaways", p$takeaways),
       metric_row("Giveaways", p$giveaways),
-      metric_row("Takeaways", p$takeaways),
-      metric_row("Giveaways", p$giveaways),
       metric_row("TA/GA Ratio",
                  if (!is.na(p$ta_ga_ratio)) p$ta_ga_ratio else paste0(p$takeaways, "/0")),
       metric_row("Blocked Shots", p$blocks),
@@ -1879,16 +1872,18 @@ server <- function(input, output, session) {
     g <- selected_player_stats()
     
     metric_row <- function(label, value, note = NULL) {
-      div(class = "d-flex justify-content-between border-bottom py-2",
+      div(class = "d-flex justify-content-between align-items-center border-bottom py-1",
+          style = "break-inside: avoid;",
           div(tags$b(label),
-              if (!is.null(note)) tags$small(class = "text-muted d-block", note)),
-          div(style = "font-size:1.1rem; font-weight:700;", value)
+              if (!is.null(note))
+                tags$small(class = "text-muted d-block", note)),
+          div(style = "font-size:1.05rem; font-weight:700;", value)
       )
     }
     
     pct_str <- function(x) if (is.na(x) || is.nan(x)) "N/A" else paste0(x, "%")
     
-    tagList(
+    div(style = "columns: 2 340px; column-gap: 2.5rem;",
       metric_row("Games Played", g$games_played),
       metric_row("Shots Against", g$shots_against),
       metric_row("Saves", g$saves),

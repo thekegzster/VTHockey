@@ -654,12 +654,13 @@ calc_percentile <- function(val, vec) {
   as.integer(round(sum(vec <= val) / length(vec) * 100))
 }
 
-# Colour for a percentile: red -> orange -> light blue -> blue
+# Percentile colors: VT maroon = elite, lighter maroon = above average,
+# VT orange = below average, gray = poor
 pct_color <- function(pct) {
-  if      (pct >= 85) "#1655a2"        # deep blue
-  else if (pct >= 60) "#4a9fd4"        # light blue
-  else if (pct >= 40) "#f5a623"        # orange
-  else                "#d62020"        # red
+  if      (pct >= 85) "#861F41"
+  else if (pct >= 60) "#AA627A"
+  else if (pct >= 40) "#E5751F"
+  else                "#9A9A9A"
 }
 
 # HTML for a single Baseball-Savant-style percentile bar row
